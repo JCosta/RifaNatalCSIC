@@ -164,18 +164,34 @@
     $('thanks-text').textContent = d.thanks || 'Em nome da Associação de Pais, um enorme obrigado a todos os que compraram, venderam e divulgaram esta rifa. Cada contributo faz a diferença para as nossas crianças. Votos de um Santo e Feliz Natal! 🎄';
     const n = (d.sold || []).length;
     $('thanks-stats').textContent = n ? `Graças a vós, foram vendidas ${n} das ${d.total} rifas.` : '';
-    $('music-btn').classList.toggle('hidden', d.music === false || !window.RifaMusic || !window.RifaMusic.supported);
   }
 
-  // ---------- música de Natal (só toca se a pessoa carregar no botão) ----------
-  if (window.RifaMusic) {
-    const setUi = (on) => {
-      $('music-btn').setAttribute('aria-pressed', on ? 'true' : 'false');
-      $('music-btn').classList.toggle('playing', on);
-      $('music-label').textContent = on ? 'Parar a música' : 'Ouvir música de Natal';
+  // ---------- música de Natal: arranca ao abrir (ou no 1.º toque) e pode ser desligada ----------
+  const M = window.RifaMusic;
+  const OFF_KEY = 'rifa-music-off';
+  let musicInit = false;
+  if (M && M.supported) {
+    const LABEL = { on: 'Desligar música', waiting: 'Toque para ouvir', off: 'Ligar música' };
+    M.onChange = (st) => {
+      const b = $('music-btn');
+      b.setAttribute('aria-pressed', st === 'on' ? 'true' : 'false');
+      b.classList.toggle('playing', st === 'on');
+      b.classList.toggle('waiting', st === 'waiting');
+      $('music-label').textContent = LABEL[st];
     };
-    $('music-btn').addEventListener('click', () => setUi(window.RifaMusic.toggle()));
-    window.RifaMusic.onStop = () => setUi(false);
+    $('music-btn').addEventListener('click', () => {
+      const on = M.toggle();
+      try { on ? sessionStorage.removeItem(OFF_KEY) : sessionStorage.setItem(OFF_KEY, '1'); } catch (e) {}
+    });
+  }
+  function renderMusic(d) {
+    const enabled = !!(M && M.supported) && d.music !== false;
+    $('music-btn').classList.toggle('hidden', !enabled);
+    if (!enabled) { if (M && M.playing) M.stop(); return; }
+    if (musicInit) return;
+    musicInit = true;
+    let off = false; try { off = sessionStorage.getItem(OFF_KEY) === '1'; } catch (e) {}
+    if (!off) M.start(); else M.onChange('off');
   }
 
   // ---------- logótipo (pedido uma vez) e redes sociais ----------
@@ -232,6 +248,7 @@
       renderResults(d);
       renderLogo(d);
       renderSocial(d);
+      renderMusic(d);
 
       const sold = new Set(d.sold);
       $('s-sold').textContent = sold.size;

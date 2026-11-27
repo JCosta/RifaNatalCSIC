@@ -50,9 +50,6 @@
       </div>
       <p class="thanks-text" id="thanks-text"></p>
       <p class="thanks-stats" id="thanks-stats"></p>
-      <button type="button" class="music-btn hidden" id="music-btn" aria-pressed="false">
-        <span class="music-ico" aria-hidden="true">🎵</span><span id="music-label">Ouvir música de Natal</span>
-      </button>
     </section>
 
     <div class="info-grid">
@@ -119,7 +116,10 @@
   <script src="assets/demo.js?v=hml-20261127b"></script>
   <script src="assets/api.js?v=hml-20261127b"></script>
   <script src="assets/share.js?v=hml-20261127b"></script>
-  <script src="assets/music.js?v=hml3"></script>
+  <button type="button" class="music-fab hidden" id="music-btn" data-music-toggle aria-pressed="false">
+    <span class="music-ico" aria-hidden="true">🎵</span><span id="music-label">Ligar música</span>
+  </button>
+  <script src="assets/music.js?v=hml4"></script>
   <script src="assets/app.js?v=hml-20261127b"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 /* Música de Natal: «Adeste Fideles» («Vinde, fiéis» — hino católico ao Menino Jesus,
    atrib. John Francis Wade, séc. XVIII; domínio público), tocado pelo próprio browser com
    Web Audio — melodia de sinos, acordes suaves de órgão e baixo. Não há ficheiro de áudio
-   e só começa quando a pessoa carrega no botão. */
+   e arranca ao abrir a página (ou no 1.º toque, se o browser bloquear o som). */
 window.RifaMusic = (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
   const BEAT = 0.42;                          // semínima (s) — andamento festivo
@@ -31,7 +31,7 @@ window.RifaMusic = (() => {
     G: ['G2', 'G3', 'B3', 'D4'], D: ['D3', 'F#3', 'A3', 'D4'], A: ['A2', 'A3', 'C#4', 'E4'], C: ['C3', 'G3', 'C4', 'E4'],
   };
 
-  let ctx = null, master = null, playing = false, timer = null;
+  let ctx = null, master = null, playing = false, timer = null, waiting = false, resumeOnShow = false;
 
   function bell(freq, t, dur, vol) {
     for (const [mult, v, type] of [[1, 1, 'triangle'], [2, 0.25, 'sine'], [3, 0.06, 'sine']]) {
@@ -70,41 +70,75 @@ window.RifaMusic = (() => {
   }
 
   function loop() {
-    if (!playing) return;
+    if (!playing || !ctx || ctx.state !== 'running') return;
+    clearTimeout(timer);
     const len = schedulePass(ctx.currentTime + 0.08);
     timer = setTimeout(loop, (len + BEAT * 2) * 1000);
   }
 
+  function emit() { if (api.onChange) api.onChange(api.state); }
+
+  function ensureCtx() {
+    if (!ctx) { ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination); }
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(0.4, ctx.currentTime);
+  }
+
+  // o browser só deixa tocar depois de a pessoa interagir: fica à espera do 1.º toque/tecla
+  const GESTURES = ['pointerdown', 'touchend', 'keydown'];
+  function onGesture(e) {
+    if (e && e.target && e.target.closest && e.target.closest('[data-music-toggle]')) return; // o botão trata disso
+    tryResume();
+  }
+  function arm(on) { GESTURES.forEach(ev => (on ? document.addEventListener : document.removeEventListener).call(document, ev, onGesture, true)); }
+
+  function tryResume() {
+    if (!playing || !ctx) return Promise.resolve();
+    return ctx.resume().then(() => {
+      if (ctx && ctx.state === 'running' && playing) { waiting = false; arm(false); loop(); }
+      emit();
+    }).catch(() => {});
+  }
+
   function start() {
     if (!AC) return false;
-    if (!ctx) { ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination); }
-    if (ctx.state === 'suspended') ctx.resume();
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(0.5, ctx.currentTime);
-    playing = true; loop();
+    ensureCtx();
+    playing = true;
+    waiting = ctx.state !== 'running';
+    if (waiting) arm(true);
+    emit();
+    tryResume();
     return true;
   }
 
   function stop() {
-    playing = false; clearTimeout(timer);
+    playing = false; waiting = false; clearTimeout(timer); arm(false);
     if (ctx) {
-      const t = ctx.currentTime;
+      const c = ctx, t = c.currentTime;
       master.gain.setValueAtTime(master.gain.value, t);
       master.gain.linearRampToValueAtTime(0.0001, t + 0.3);
-      setTimeout(() => { if (!playing && ctx) { ctx.close(); ctx = null; } }, 500);
+      ctx = null;
+      setTimeout(() => c.close().catch(() => {}), 500);
     }
-    if (api.onStop) api.onStop();
+    emit();
     return false;
   }
 
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
+  // ao mudar de separador faz pausa e retoma ao voltar
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing) { resumeOnShow = true; stop(); }
+    else if (!document.hidden && resumeOnShow) { resumeOnShow = false; start(); }
+  });
 
   const api = {
     supported: !!AC,
     get playing() { return playing; },
-    toggle() { return playing ? stop() : start(); },
-    stop,
-    onStop: null,
+    get state() { return !playing ? 'off' : waiting ? 'waiting' : 'on'; },
+    start,
+    stop() { resumeOnShow = false; return stop(); },
+    // carregar no botão: se estava à espera, é este toque que a põe a tocar
+    toggle() { if (playing && waiting) { tryResume(); return true; } return playing ? api.stop() : start(); },
+    onChange: null,
   };
   return api;
 })();

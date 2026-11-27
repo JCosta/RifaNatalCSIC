@@ -83,10 +83,17 @@ window.RifaDemo = (() => {
     }
   }
 
+  let seeding = null;                          // evita duas sementeiras em paralelo na 1.ª visita
   async function ensureDb(cfg) {
-    let db = load();
+    const db = load();
     if (db) return db;
+    if (!seeding) seeding = seedDb(cfg).finally(() => { seeding = null; });
+    return seeding;
+  }
+  async function seedDb(cfg) {
+    let db;
     const live = await liveSettings(cfg);
+    const again = load(); if (again) return again;
     db = { settings: { ...DEFAULT_SETTINGS, ...(live || {}), logo: '', results: [], results_published: false }, sales: [], audit: [], visits: {}, online: {}, seededFromLive: !!live };
     seedSales(db);
     save(db);

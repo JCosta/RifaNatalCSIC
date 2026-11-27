@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap">
-    <link rel="icon" href="../favicon.ico?v=hml-20261127b" sizes="any">
-  <link rel="icon" id="favicon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=hml-20261127b">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=hml-20261127b">
+    <link rel="icon" href="../favicon.ico?v=hml-20261127c" sizes="any">
+  <link rel="icon" id="favicon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=hml-20261127c">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=hml-20261127c">
   <meta name="theme-color" content="#7d1418">
-  <link rel="stylesheet" href="assets/styles.css?v=hml-20261127b">
+  <link rel="stylesheet" href="assets/styles.css?v=hml-20261127c">
 </head>
 <body>
   <header class="hero">
     <div class="snow" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <div class="hero-logo"><img id="logo" src="assets/logo.jpg?v=hml-20261127b" alt="Logótipo da instituição"></div>
+      <div class="hero-logo"><img id="logo" src="assets/logo.jpg?v=hml-20261127c" alt="Logótipo da instituição"></div>
       <p class="kicker">✦ Sorteio de Natal ✦</p>
       <h1 id="event">Rifa de Natal</h1>
       <p class="org" id="org">Associação de Pais do Centro Social da Imaculada Conceição</p>
@@ -39,8 +39,19 @@
   <div class="wrap">
     <section class="card results-card hidden" id="results-card">
       <h2>🏆 Números sorteados</h2>
-      <ol class="results" id="results"></ol>
-      <p class="results-note">Os vencedores são contactados pela comissão de pais. Parabéns e obrigado a todos pelo apoio!</p>
+      <div class="gift" id="gift">
+        <div class="gift-half gift-l"></div><div class="gift-half gift-r"></div>
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-bow" aria-hidden="true">🎀</div>
+        <div class="gift-front">
+          <p class="gift-tag">Os números da sorte estão<br>aqui dentro… 🤫</p>
+          <button type="button" class="btn gift-btn" id="gift-btn">🎁 Quero desembrulhar!</button>
+        </div>
+      </div>
+      <p class="drumroll hidden" id="drumroll" aria-live="polite"></p>
+      <ol class="results hidden" id="results"></ol>
+      <p class="results-replay hidden" id="results-replay"><button type="button" class="linkish" id="rewrap-btn">🎁 Embrulhar outra vez (para mostrar às crianças)</button></p>
+      <p class="results-note hidden" id="results-note">Os vencedores são contactados pela comissão de pais. Parabéns e obrigado a todos pelo apoio!</p>
     </section>
 
     <section class="card thanks-card hidden" id="thanks-card">
@@ -75,7 +86,21 @@
       <div class="stat"><div class="k">Total</div><div class="v" id="s-total">–</div></div>
       <div class="stat gold hidden" id="price-box"><div class="k">Preço por rifa</div><div class="v" id="s-price">–</div></div>
     </div>
-    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <section class="card tree-card" id="tree-card">
+      <svg class="tree" id="tree" viewBox="0 0 200 232" role="img" aria-label="Árvore de Natal que se acende com as rifas vendidas">
+        <rect x="88" y="200" width="24" height="26" rx="3" fill="#7a4a2a"/>
+        <polygon points="100,28 40,98 160,98" fill="#1d5c3a"/>
+        <polygon points="100,62 26,148 174,148" fill="#227046"/>
+        <polygon points="100,104 12,204 188,204" fill="#1d5c3a"/>
+        <g id="tree-lights"></g>
+        <path id="tree-star" class="tree-star" d="M100 4 l6.5 13.2 14.5 2.1 -10.5 10.2 2.5 14.5 -13 -6.8 -13 6.8 2.5 -14.5 -10.5 -10.2 14.5 -2.1z"/>
+      </svg>
+      <div class="tree-text">
+        <h2 id="tree-title">Ajude a acender a nossa árvore! ✨</h2>
+        <p id="tree-sub">Cada rifa vendida acende uma luz.</p>
+        <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+      </div>
+    </section>
 
     <section class="card buy-card" id="buy-card">
       <h2>🛒 Como comprar</h2>
@@ -92,6 +117,14 @@
         <h2 style="margin:0">🎄 Números</h2>
         <div class="legend"><span class="l-free">Disponível</span><span class="l-sold">Vendida</span><span class="l-win hidden" id="legend-win">Premiado</span></div>
         <label class="check"><input type="checkbox" id="only-free"> Mostrar só disponíveis</label>
+      </div>
+      <div class="lucky" id="lucky">
+        <label for="lucky-n"><strong>✨ Tem um número especial?</strong> <span class="sub">O dia de anos do seu filho, a idade dos avós, o número da sala…</span></label>
+        <form class="lucky-row" id="lucky-form">
+          <input id="lucky-n" type="number" inputmode="numeric" min="1" placeholder="ex.: 14" aria-label="O seu número especial">
+          <button type="submit" class="btn">Ver se está livre</button>
+        </form>
+        <p class="lucky-msg" id="lucky-msg" aria-live="polite"></p>
       </div>
       <div class="grid" id="grid" aria-live="polite"></div>
       <p class="msg err" id="err"></p>
@@ -112,14 +145,14 @@
       <p>Atualizado às <span id="updated">–</span></p>
     </footer>
   </div>
-  <script src="config.js?v=hml-20261127b"></script>
-  <script src="assets/demo.js?v=hml-20261127b"></script>
-  <script src="assets/api.js?v=hml-20261127b"></script>
-  <script src="assets/share.js?v=hml-20261127b"></script>
+  <script src="config.js?v=hml-20261127c"></script>
+  <script src="assets/demo.js?v=hml-20261127c"></script>
+  <script src="assets/api.js?v=hml-20261127c"></script>
+  <script src="assets/share.js?v=hml-20261127c"></script>
   <button type="button" class="music-fab hidden" id="music-btn" data-music-toggle aria-pressed="false">
     <span class="music-ico" aria-hidden="true">🎵</span><span id="music-label">Ligar música</span>
   </button>
-  <script src="assets/music.js?v=hml4"></script>
-  <script src="assets/app.js?v=hml-20261127b"></script>
+  <script src="assets/music.js?v=hml-20261127c"></script>
+  <script src="assets/app.js?v=hml-20261127c"></script>
 </body>
 </html>

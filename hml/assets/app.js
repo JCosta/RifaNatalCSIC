@@ -136,15 +136,17 @@
     $('buy-card').classList.toggle('hidden', soldOut);
   }
 
-  function renderResults(d) {
-    const res = d.results || [];
-    $('results-card').classList.toggle('hidden', !res.length);
-    $('legend-win').classList.toggle('hidden', !res.length);
-    if (!res.length) return;
+  // ---------- resultados embrulhados: desembrulhar → revelação um a um ----------
+  const REVEAL_KEY = 'rifa-revealed';
+  let resKey = '', revealed = false, revealing = false;
+  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms) => new Promise(r => setTimeout(r, reduceMotion ? Math.min(ms, 150) : ms));
+
+  function buildResults(res) {
     const frag = document.createDocumentFragment();
     for (const r of res) {
       const li = document.createElement('li');
-      if (r.position === 1) li.className = 'first';
+      if (r.position === 1) li.classList.add('first');
       const pos = document.createElement('span'); pos.className = 'r-pos';
       pos.textContent = (r.position === 1 ? '🥇 ' : '') + `${r.position}.º prémio`;
       const pr = document.createElement('span'); pr.className = 'r-prize'; pr.textContent = r.prize || '';
@@ -152,6 +154,88 @@
       li.append(pos, pr, num); frag.appendChild(li);
     }
     $('results').replaceChildren(frag);
+  }
+
+  function showOpen() {
+    $('gift').classList.add('hidden');
+    $('drumroll').classList.add('hidden');
+    $('results').classList.remove('hidden');
+    $('results-note').classList.remove('hidden');
+    $('results-replay').classList.remove('hidden');
+    $('results').querySelectorAll('li').forEach(li => li.classList.remove('pending', 'shown'));
+  }
+
+  function showWrapped() {
+    $('gift').classList.remove('hidden', 'opening');
+    $('gift-btn').disabled = false;
+    ['drumroll', 'results', 'results-note', 'results-replay'].forEach(id => $(id).classList.add('hidden'));
+  }
+
+  function confetti() {
+    if (reduceMotion) return;
+    const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+    const bits = ['⭐', '✨', '🎉', '❄️', '🎄', '🌟'];
+    for (let i = 0; i < 70; i++) {
+      const b = document.createElement('span');
+      if (i % 3 === 0) b.textContent = bits[i % bits.length];
+      else { b.className = 'bit'; b.style.background = ['#c8961a', '#a3262a', '#1d5c3a', '#f2c94c', '#ffffff'][i % 5]; }
+      b.style.left = Math.random() * 100 + 'vw';
+      b.style.animationDelay = (Math.random() * 0.8) + 's';
+      b.style.animationDuration = (2.4 + Math.random() * 1.8) + 's';
+      b.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
+      box.appendChild(b);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 5200);
+  }
+
+  async function unwrap() {
+    if (revealing) return;
+    revealing = true;
+    $('gift-btn').disabled = true;
+    $('gift').classList.add('opening');
+    await wait(900);
+    $('gift').classList.add('hidden');
+    const items = [...$('results').querySelectorAll('li')];
+    items.forEach(li => { li.classList.add('pending'); li.classList.remove('shown'); });
+    $('results').classList.remove('hidden');
+    const dr = $('drumroll'); dr.classList.remove('hidden');
+    for (let i = items.length - 1; i >= 0; i--) {
+      const li = items[i];
+      dr.textContent = i === 0 ? '🥁 E o 1.º prémio vai para o número…' : `🥁 ${i + 1}.º prémio…`;
+      await wait(i === 0 ? 2200 : 1100);
+      li.classList.remove('pending'); li.classList.add('shown');
+      if (i === 0) confetti();
+      await wait(500);
+    }
+    dr.textContent = '🎉 Parabéns aos vencedores!';
+    revealed = true; revealing = false;
+    try { localStorage.setItem(REVEAL_KEY, resKey); } catch (e) {}
+    $('results-note').classList.remove('hidden');
+    $('results-replay').classList.remove('hidden');
+    lastKey = ''; if (lastData) load();          // atualiza a grelha com os premiados
+  }
+  $('gift-btn').addEventListener('click', unwrap);
+  $('rewrap-btn').addEventListener('click', () => {
+    revealed = false;
+    try { localStorage.removeItem(REVEAL_KEY); } catch (e) {}
+    showWrapped(); lastKey = ''; if (lastData) load();
+    $('results-card').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  function renderResults(d) {
+    const res = d.results || [];
+    $('results-card').classList.toggle('hidden', !res.length);
+    if (!res.length) { resKey = ''; revealed = false; $('legend-win').classList.add('hidden'); return; }
+    const key = res.map(r => r.position + ':' + r.number + ':' + (r.prize || '')).join('|');
+    if (key !== resKey) {
+      resKey = key;
+      buildResults(res);
+      let seen = ''; try { seen = localStorage.getItem(REVEAL_KEY) || ''; } catch (e) {}
+      revealed = seen === key;
+      revealed ? showOpen() : showWrapped();
+    }
+    $('legend-win').classList.toggle('hidden', !revealed);
     // depois do sorteio: sem "Como comprar" nem a lista de prémios repetida; o topo passa a ser só informativo
     $('buy-card').classList.add('hidden');
     $('prizes-card').classList.add('hidden');
@@ -237,6 +321,76 @@
     $('social').classList.toggle('hidden', !$('social').childNodes.length);
   }
 
+  // ---------- árvore de Natal que se acende com as vendas ----------
+  const LIGHT_ROWS = [[52, 2], [78, 4], [92, 4], [122, 6], [140, 4], [164, 7], [186, 8]];
+  const TREE_LIGHTS = (() => {
+    const pts = [];
+    for (const [y, n] of LIGHT_ROWS) {
+      const tier = y < 98 ? [28, 98, 60] : y < 148 ? [62, 148, 74] : [104, 204, 88];
+      const half = (y - tier[0]) / (tier[1] - tier[0]) * tier[2] * 0.82;
+      for (let i = 0; i < n; i++) pts.push([100 - half + (n === 1 ? half : (2 * half * i) / (n - 1)), y + (i % 2 ? 3 : -2)]);
+    }
+    // ordem "aleatória" fixa, para as luzes se acenderem espalhadas pela árvore
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    return pts.map(p => [rnd(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  })();
+  const LIGHT_COLORS = ['#ffd54a', '#ff5a5a', '#7fd3ff', '#ffffff', '#ffa94d', '#b9f27c'];
+  (function buildTree() {
+    const g = $('tree-lights'), NS = 'http://www.w3.org/2000/svg';
+    TREE_LIGHTS.forEach(([x, y], i) => {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', '4.2');
+      c.setAttribute('class', 'light'); c.style.setProperty('--c', LIGHT_COLORS[i % LIGHT_COLORS.length]);
+      c.style.animationDelay = ((i * 0.37) % 2.4).toFixed(2) + 's';
+      g.appendChild(c);
+    });
+  })();
+  function renderTree(sold, total, drawn) {
+    const all = TREE_LIGHTS.length, lit = sold >= total ? all : Math.floor(sold / total * all);
+    $('tree-lights').querySelectorAll('.light').forEach((c, i) => c.classList.toggle('on', i < lit));
+    $('tree-star').classList.toggle('on', sold >= total);
+    const left = total - sold;
+    if (drawn) {
+      $('tree-title').textContent = 'A nossa árvore de Natal 🎄';
+      $('tree-sub').textContent = `Acendemos ${lit} de ${all} luzes com ${sold} rifas vendidas. Obrigado a todos!`;
+    } else if (left <= 0) {
+      $('tree-title').textContent = 'A árvore está toda acesa! 🌟';
+      $('tree-sub').textContent = 'Todas as rifas foram vendidas. Obrigado a todos!';
+    } else {
+      $('tree-title').textContent = 'Ajude a acender a nossa árvore! ✨';
+      $('tree-sub').textContent = `Cada rifa vendida acende uma luz — já vão ${lit} de ${all}. Faltam ${left} rifa${left === 1 ? '' : 's'} para a estrela brilhar ⭐`;
+    }
+  }
+
+  // ---------- o seu número especial ----------
+  function luckyCheck(n) {
+    const msg = $('lucky-msg'), d = lastData;
+    msg.className = 'lucky-msg'; msg.replaceChildren();
+    grid.querySelectorAll('.t.pick').forEach(el => el.classList.remove('pick'));
+    if (!d) return;
+    if (!Number.isInteger(n) || n < 1 || n > d.total) { msg.textContent = `Os números vão de 1 a ${d.total}.`; return; }
+    const sold = new Set(d.sold);
+    if (!sold.has(n)) {
+      msg.classList.add('ok');
+      msg.textContent = `🎉 Boa escolha! O n.º ${n} ainda está disponível. Fale com a comissão de pais para o reservar.`;
+      const el = grid.children[n - 1];
+      if (el) { el.classList.add('pick'); el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); }
+      return;
+    }
+    // sugestões: o número "ao contrário" e os vizinhos livres mais próximos
+    const sug = [], add = (x) => { if (x >= 1 && x <= d.total && !sold.has(x) && !sug.includes(x)) sug.push(x); };
+    add(Number(String(n).split('').reverse().join('')));
+    for (let k = 1; sug.length < 3 && k < d.total; k++) { add(n + k); if (sug.length < 3) add(n - k); }
+    msg.classList.add('warn');
+    msg.append(`😕 O n.º ${n} já tem dono. ` + (sug.length ? 'Que tal um destes? ' : 'Já não há números livres.'));
+    sug.forEach(x => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = x;
+      b.addEventListener('click', () => { $('lucky-n').value = x; luckyCheck(x); });
+      msg.append(b);
+    });
+  }
+  $('lucky-form').addEventListener('submit', (e) => { e.preventDefault(); luckyCheck(Number($('lucky-n').value)); });
+
   let lastKey = '';
   async function load() {
     try {
@@ -255,10 +409,12 @@
       $('s-free').textContent = d.total - sold.size;
       $('s-total').textContent = d.total;
       $('bar').style.width = (sold.size / d.total * 100) + '%';
+      renderTree(sold.size, d.total, (d.results || []).length > 0);
+      $('lucky').classList.toggle('hidden', (d.results || []).length > 0);
       $('price-box').classList.toggle('hidden', !d.price);
       if (d.price) $('s-price').textContent = euro(d.price);
 
-      const wins = new Set((d.results || []).map(r => r.number));
+      const wins = new Set(revealed ? (d.results || []).map(r => r.number) : []);
       const key = d.total + ':' + d.sold.join(',') + ':' + [...wins].join(',');
       if (key !== lastKey) {
         lastKey = key;

@@ -1,56 +1,70 @@
 'use strict';
-/* «Noite Feliz» (Stille Nacht — Franz X. Gruber, 1818; domínio público), tocada pelo
-   próprio browser com Web Audio, com som de caixinha de música. Não há ficheiro de áudio
-   e só começa quando a pessoa carrega no botão (os browsers não deixam tocar sozinha). */
+/* Música de Natal: «Adeste Fideles» («Vinde, fiéis» — hino católico ao Menino Jesus,
+   atrib. John Francis Wade, séc. XVIII; domínio público), tocado pelo próprio browser com
+   Web Audio — melodia de sinos, acordes suaves de órgão e baixo. Não há ficheiro de áudio
+   e só começa quando a pessoa carrega no botão. */
 window.RifaMusic = (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
-  const EIGHTH = 0.34;                       // duração de uma colcheia (s) — andamento calmo
-  const N = (name) => {                      // 'G4' -> Hz
+  const BEAT = 0.42;                          // semínima (s) — andamento festivo
+  const N = (name) => {
     const m = name.match(/^([A-G])(#?)(\d)$/);
     const semis = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0);
     return 440 * Math.pow(2, (semis + (Number(m[3]) - 4) * 12 - 9) / 12);
   };
-  // melodia (nota, duração em colcheias) — compasso 6/8, Dó maior
+  // melodia (nota, tempos) — Sol maior, 4/4, com anacrusa de 1 tempo; 20 compassos
   const MELODY = [
-    ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6],
-    ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6],
-    ['D5', 4], ['D5', 2], ['B4', 6],
-    ['C5', 4], ['C5', 2], ['G4', 6],
-    ['A4', 4], ['A4', 2], ['C5', 3], ['B4', 1], ['A4', 2],
-    ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6],
-    ['A4', 4], ['A4', 2], ['C5', 3], ['B4', 1], ['A4', 2],
-    ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6],
-    ['D5', 4], ['D5', 2], ['F5', 3], ['D5', 1], ['B4', 2],
-    ['C5', 6], ['E5', 6],
-    ['C5', 3], ['G4', 1], ['E4', 2], ['G4', 3], ['F4', 1], ['D4', 2],
-    ['C4', 12],
+    ['G4', 1],                                                        // Ades-
+    ['G4', 2], ['D4', 1], ['G4', 1],   ['A4', 2], ['D4', 2],          // -te fideles
+    ['B4', 1], ['A4', 1], ['B4', 1], ['C5', 1],   ['B4', 2], ['A4', 1], ['G4', 1],
+    ['G4', 2], ['F#4', 1], ['E4', 1],  ['F#4', 1], ['G4', 1], ['A4', 1], ['B4', 1],
+    ['F#4', 2], ['E4', 1.5], ['D4', 0.5],   ['D4', 3], ['D5', 1],
+    ['D5', 2], ['C5', 1], ['B4', 1],   ['C5', 2], ['B4', 2],
+    ['A4', 1], ['B4', 1], ['G4', 1], ['A4', 1],   ['F#4', 1.5], ['E4', 0.5], ['D4', 1], ['G4', 1],
+    ['G4', 1], ['F#4', 1], ['G4', 1], ['A4', 1],  ['G4', 2], ['D4', 1], ['B4', 1],   // Venite adoremus
+    ['B4', 1], ['A4', 1], ['B4', 1], ['C5', 1],   ['B4', 2], ['A4', 1], ['B4', 1],   // Venite adoremus
+    ['C5', 1], ['B4', 1], ['A4', 1], ['G4', 1],   ['F#4', 2], ['G4', 1], ['C5', 1],  // Venite adoremus
+    ['B4', 2], ['A4', 1.5], ['G4', 0.5],          ['G4', 3],                        // Dominum
   ];
-  // acordes por compasso (6 colcheias): baixo suave
-  const CHORDS = ['C', 'C', 'C', 'C', 'G', 'G', 'C', 'C', 'F', 'F', 'C', 'C', 'F', 'F', 'C', 'C', 'G', 'G', 'C', 'C', 'C', 'G', 'C', 'C']; // 24 compassos
-  const BASS = { C: ['C3', 'G3'], G: ['G2', 'D3'], F: ['F2', 'C3'] };
+  // um acorde por compasso (os compassos começam depois da anacrusa)
+  const CHORDS = ['G', 'D', 'G', 'D', 'G', 'D', 'A', 'D', 'G', 'C', 'G', 'D', 'G', 'G', 'G', 'D', 'C', 'D', 'D', 'G'];
+  const TONES = {
+    G: ['G2', 'G3', 'B3', 'D4'], D: ['D3', 'F#3', 'A3', 'D4'], A: ['A2', 'A3', 'C#4', 'E4'], C: ['C3', 'G3', 'C4', 'E4'],
+  };
 
   let ctx = null, master = null, playing = false, timer = null;
 
   function bell(freq, t, dur, vol) {
-    // caixinha de música: fundamental + harmónico, ataque rápido, decaimento exponencial
-    for (const [mult, v] of [[1, 1], [2, 0.18], [3, 0.06]]) {
+    for (const [mult, v, type] of [[1, 1, 'triangle'], [2, 0.25, 'sine'], [3, 0.06, 'sine']]) {
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = mult === 1 ? 'triangle' : 'sine';
-      o.frequency.value = freq * mult;
+      o.type = type; o.frequency.value = freq * mult;
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol * v, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.6, dur * 1.6));
+      g.gain.exponentialRampToValueAtTime(vol * v, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.5, dur * 1.4));
       o.connect(g).connect(master);
-      o.start(t); o.stop(t + Math.max(0.7, dur * 1.7));
+      o.start(t); o.stop(t + Math.max(0.55, dur * 1.5));
     }
+  }
+
+  function organ(freq, t, dur, vol) {           // acorde sustentado e suave
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.12);
+    g.gain.setValueAtTime(vol, t + dur - 0.15);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
   }
 
   function schedulePass(start) {
     let t = start;
-    for (const [note, len] of MELODY) { bell(N(note), t, len * EIGHTH, 0.22); t += len * EIGHTH; }
-    CHORDS.forEach((ch, i) => {
-      const bt = start + i * 6 * EIGHTH;
-      BASS[ch].forEach((n, k) => bell(N(n), bt + k * 3 * EIGHTH, 3 * EIGHTH, 0.09));
+    for (const [note, beats] of MELODY) { bell(N(note), t, beats * BEAT, 0.2); t += beats * BEAT; }
+    CHORDS.forEach((ch, bar) => {
+      const b0 = start + (1 + bar * 4) * BEAT, len = (bar === CHORDS.length - 1 ? 3 : 4) * BEAT;
+      const [bass, ...upper] = TONES[ch];
+      upper.forEach(n => organ(N(n), b0, len, 0.035));
+      bell(N(bass), b0, BEAT * 1.6, 0.1);                       // baixo nos tempos 1 e 3
+      if (len > 3 * BEAT) bell(N(bass), b0 + 2 * BEAT, BEAT * 1.6, 0.07);
     });
     return t - start;
   }
@@ -58,15 +72,15 @@ window.RifaMusic = (() => {
   function loop() {
     if (!playing) return;
     const len = schedulePass(ctx.currentTime + 0.08);
-    timer = setTimeout(loop, (len + 2.2) * 1000);   // pausa breve entre repetições
+    timer = setTimeout(loop, (len + BEAT * 2) * 1000);
   }
 
   function start() {
     if (!AC) return false;
-    if (!ctx) { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); }
+    if (!ctx) { ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination); }
     if (ctx.state === 'suspended') ctx.resume();
     master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(0.55, ctx.currentTime);
+    master.gain.setValueAtTime(0.5, ctx.currentTime);
     playing = true; loop();
     return true;
   }
@@ -76,14 +90,13 @@ window.RifaMusic = (() => {
     if (ctx) {
       const t = ctx.currentTime;
       master.gain.setValueAtTime(master.gain.value, t);
-      master.gain.linearRampToValueAtTime(0.0001, t + 0.4);
-      setTimeout(() => { if (!playing && ctx) { ctx.close(); ctx = null; } }, 600);
+      master.gain.linearRampToValueAtTime(0.0001, t + 0.3);
+      setTimeout(() => { if (!playing && ctx) { ctx.close(); ctx = null; } }, 500);
     }
     if (api.onStop) api.onStop();
     return false;
   }
 
-  // parar quando a página fica escondida (ex.: muda de separador ou bloqueia o telemóvel)
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
 
   const api = {

@@ -98,6 +98,8 @@ input, textarea, select {
 }
 input:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: -1px; border-color: transparent; }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.row > * { min-width: 0; }
+.row input, .row select, .row textarea { min-width: 0; max-width: 100%; }
 .check { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: .95rem; }
 .check input { width: auto; }
 
@@ -178,10 +180,11 @@ td .chips { display: flex; flex-wrap: wrap; gap: 3px; max-width: 220px; }
 .hero-draw.done { background: none; border: 0; padding: 2px 0 0; font-weight: 600; font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; color: #f3d27a; opacity: .9; }
 .results-card h2 { font-size: 1.35rem; }
 .results { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.results li { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-.results .r-pos { font-weight: 800; color: var(--sold); min-width: 74px; }
-.results .r-prize { flex: 1; font-weight: 600; }
-.results .r-num { font-size: 1.6rem; font-weight: 800; color: #fff; background: var(--gold); border-radius: 10px; min-width: 70px; text-align: center; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.results li { display: grid; grid-template-columns: 136px minmax(0, 1fr) auto; grid-template-areas: 'pos prize num'; align-items: center; gap: 4px 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.results .r-pos { grid-area: pos; font-weight: 800; color: var(--sold); white-space: nowrap; }
+.results .r-prize { grid-area: prize; font-weight: 600; overflow-wrap: anywhere; }
+.results .r-prize:empty { display: none; }
+.results .r-num { grid-area: num; justify-self: end; font-size: 1.6rem; font-weight: 800; color: #fff; background: var(--gold); border-radius: 10px; min-width: 70px; text-align: center; padding: 4px 10px; font-variant-numeric: tabular-nums; }
 /* 1.º prémio em destaque */
 .results li.first { border: 2px solid var(--gold); background: linear-gradient(90deg, #fff1c7, #fff9e8); box-shadow: 0 4px 14px rgba(200,150,26,.18); padding: 16px 16px; }
 .results li.first .r-pos { color: var(--dark); font-size: 1.05rem; }
@@ -367,9 +370,12 @@ footer { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 
   dialog .actions .btn { flex: 1; }
   .draw-row { grid-template-columns: 1fr 100px; }
   .draw-row .draw-info { grid-column: 1 / -1; }
-  .results li { flex-wrap: wrap; gap: 6px 12px; }
-  .results .r-pos { min-width: 0; }
-  .results li.first .r-num { font-size: 1.7rem; }
+  /* telemóvel: prémio à esquerda (posição + nome empilhados), número sempre à direita */
+  .results li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'pos num' 'prize num'; gap: 2px 12px; padding: 12px; }
+  .results li:not(:has(.r-prize:not(:empty))) { grid-template-areas: 'pos num'; }
+  .results .r-num { font-size: 1.45rem; min-width: 62px; padding: 4px 8px; }
+  .results li.first { padding: 14px 12px; }
+  .results li.first .r-num { font-size: 1.75rem; min-width: 72px; }
   .results-card { margin-top: 16px; }
   .prize-detail { padding: 0 0 0 34px; }
   .buyer-msg .actions .btn { flex: 1 1 auto; text-align: center; }

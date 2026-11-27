@@ -172,7 +172,7 @@
     const setUi = (on) => {
       $('music-btn').setAttribute('aria-pressed', on ? 'true' : 'false');
       $('music-btn').classList.toggle('playing', on);
-      $('music-label').textContent = on ? 'Parar a música' : 'Ouvir «Noite Feliz»';
+      $('music-label').textContent = on ? 'Parar a música' : 'Ouvir música de Natal';
     };
     $('music-btn').addEventListener('click', () => setUi(window.RifaMusic.toggle()));
     window.RifaMusic.onStop = () => setUi(false);

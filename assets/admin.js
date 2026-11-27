@@ -691,7 +691,7 @@
   });
 
   // ---------- logótipo (carregado e reduzido no browser; guardado na configuração) ----------
-  const DEFAULT_LOGO = 'assets/logo.jpg?v=20261114-1';
+  const DEFAULT_LOGO = $('admin-logo').getAttribute('src'); // caminho relativo correto também em /hml/
   let logoValue = '';           // '' = imagem por omissão
   function showLogo() {
     $('c-logo-preview').src = logoValue || DEFAULT_LOGO;

@@ -44,7 +44,7 @@
   }
 
   function renderInfo(d) {
-    document.title = d.organization ? `${d.event} · ${d.organization}` : d.event;
+    document.title = (window.RifaDemo ? '[TESTES] ' : '') + (d.organization ? `${d.event} · ${d.organization}` : d.event);
     $('event').textContent = d.event;
     $('org').textContent = d.organization || '';
     $('org').classList.toggle('hidden', !d.organization);

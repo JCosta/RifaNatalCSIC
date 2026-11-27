@@ -67,6 +67,17 @@ O email tem validação de formato e sugestões para gralhas comuns (`gmai.com` 
 - Sem dados pessoais: só um código aleatório guardado no browser (`localStorage`), para não contar a mesma pessoa duas vezes. Nada de IP, nome ou cookies de terceiros. Só os administradores leem as estatísticas.
 - Para apagar o histórico: `delete from public.visits; delete from public.online_now;`
 
+## Ambiente de testes (HML)
+
+Para experimentar sem mexer no site real (por exemplo, ver como ficam os números sorteados):
+
+- Página pública de testes: `https://<domínio>/hml/` · Backoffice de testes: `https://<domínio>/hml/admin.html`
+- Login de testes: qualquer email e a password `teste`.
+- Tudo o que se faz no HML (vendas, sorteio, publicar resultados) fica **só no browser de quem testa** (`localStorage`), através de uma base de dados simulada (`assets/demo.js`). Nunca escreve no Supabase real.
+- Ao abrir pela primeira vez, o HML **lê** (só lê) a configuração pública atual — prémios, preço, contactos — e preenche ~55% dos números com compradores fictícios.
+- Faixa amarela "AMBIENTE DE TESTES" em todas as páginas, título com `[TESTES]`, `noindex` e `robots.txt` para não aparecer em pesquisas. Botão **Repor dados de teste** para recomeçar.
+- As páginas de `hml/` são geradas a partir das reais: depois de alterar `index.html` ou `admin.html`, correr `python3 tools/build_hml.py`.
+
 ## Segurança e privacidade
 
 - Toda a lógica corre em funções SQL no Supabase (`supabase/schema.sql`), com **Row Level Security** em todas as tabelas.

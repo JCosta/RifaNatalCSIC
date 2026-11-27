@@ -254,6 +254,13 @@ td.date { white-space: nowrap; color: var(--muted); font-size: .88rem; font-vari
 .visits-chart { margin-bottom: 22px; }
 .vc-short { display: none; }
 
+/* Ambiente de testes (HML) */
+.hml-banner { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center;
+  padding: 9px 14px; color: #1b1b1b; font-size: .9rem; text-align: center;
+  background: repeating-linear-gradient(-45deg, #ffd84d 0 14px, #ffe783 14px 28px); border-bottom: 2px solid #b38f00; }
+.hml-banner button { border: 1px solid #6b5600; background: #fff7cc; color: #1b1b1b; border-radius: 999px; padding: 5px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+.hml-hint { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: #fff6cf; border: 1px dashed #b38f00; font-size: .88rem; font-weight: 600; }
+
 /* Barra de seleção (aparece quando há números escolhidos na grelha) */
 .sel-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--free); color: #fff;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.18); }

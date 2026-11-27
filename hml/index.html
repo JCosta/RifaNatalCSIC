@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- GERADO por tools/build_hml.py — não editar à mão. Ambiente de testes (HML). -->
+<html lang="pt">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rifa de Natal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap">
+    <link rel="icon" href="../favicon.ico?v=20261127-2" sizes="any">
+  <link rel="icon" id="favicon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=20261127-2">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=20261127-2">
+  <meta name="theme-color" content="#7d1418">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261127-2">
+</head>
+<body>
+  <header class="hero">
+    <div class="snow" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <div class="hero-logo"><img id="logo" src="../assets/logo.jpg?v=20261127-2" alt="Logótipo da instituição"></div>
+      <p class="kicker">✦ Sorteio de Natal ✦</p>
+      <h1 id="event">Rifa de Natal</h1>
+      <p class="org" id="org">Associação de Pais do Centro Social da Imaculada Conceição</p>
+      <p class="hero-draw hidden" id="hero-draw"></p>
+    </div>
+    <svg class="garland" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 6 Q 75 36 150 6 T 300 6 T 450 6 T 600 6 T 750 6 T 900 6 T 1050 6 T 1200 6" fill="none" stroke="#1d5c3a" stroke-width="4"/>
+      <g>
+        <circle cx="75" cy="22" r="6" fill="#d4a017"/><circle cx="225" cy="22" r="6" fill="#c0392b"/>
+        <circle cx="375" cy="22" r="6" fill="#d4a017"/><circle cx="525" cy="22" r="6" fill="#c0392b"/>
+        <circle cx="675" cy="22" r="6" fill="#d4a017"/><circle cx="825" cy="22" r="6" fill="#c0392b"/>
+        <circle cx="975" cy="22" r="6" fill="#d4a017"/><circle cx="1125" cy="22" r="6" fill="#c0392b"/>
+      </g>
+    </svg>
+  </header>
+
+  <div class="wrap">
+    <section class="card results-card hidden" id="results-card">
+      <h2>🏆 Números sorteados</h2>
+      <ol class="results" id="results"></ol>
+      <p class="results-note">Os vencedores são contactados pela comissão de pais. Parabéns e obrigado a todos pelo apoio!</p>
+    </section>
+
+    <div class="info-grid">
+      <section class="card hidden" id="purpose-card">
+        <h2>🎁 Para que serve</h2>
+        <p class="purpose" id="purpose"></p>
+      </section>
+      <section class="card hidden" id="draw-card">
+        <h2>🔔 Sorteio</h2>
+        <p class="draw" id="draw-date"></p>
+        <p class="sub" id="draw-location"></p>
+        <p class="countdown" id="countdown"></p>
+      </section>
+      <section class="card hidden" id="prizes-card">
+        <h2>⭐ Prémios</h2>
+        <ol class="prizes" id="prizes"></ol>
+      </section>
+    </div>
+
+    <div class="stats">
+      <div class="stat free"><div class="k">Disponíveis</div><div class="v" id="s-free">–</div></div>
+      <div class="stat sold"><div class="k">Vendidas</div><div class="v" id="s-sold">–</div></div>
+      <div class="stat"><div class="k">Total</div><div class="v" id="s-total">–</div></div>
+      <div class="stat gold hidden" id="price-box"><div class="k">Preço por rifa</div><div class="v" id="s-price">–</div></div>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+
+    <section class="card buy-card" id="buy-card">
+      <h2>🛒 Como comprar</h2>
+      <p class="buy-text" id="buy-text">Para comprar, contacte um elemento da comissão de pais.</p>
+      <ul class="contacts" id="contacts"></ul>
+      <div class="buy-social hidden" id="buy-social">
+        <span class="buy-social-lbl" id="buy-social-lbl">Ou envie-nos mensagem:</span>
+        <div class="buy-social-links" id="buy-social-links"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">🎄 Números</h2>
+        <div class="legend"><span class="l-free">Disponível</span><span class="l-sold">Vendida</span><span class="l-win hidden" id="legend-win">Premiado</span></div>
+        <label class="check"><input type="checkbox" id="only-free"> Mostrar só disponíveis</label>
+      </div>
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <p class="msg err" id="err"></p>
+      <div class="share-row" id="share-row">
+        <span class="sub">Partilhar a lista de números disponíveis:</span>
+        <div class="actions">
+          <button type="button" class="btn wa" data-share="whatsapp">WhatsApp</button>
+          <button type="button" class="btn secondary" data-share="native">Partilhar…</button>
+          <button type="button" class="btn secondary" data-share="copy">Copiar lista</button>
+        </div>
+      </div>
+      <p class="msg ok" id="share-msg"></p>
+    </section>
+
+    <footer>
+      <nav class="social hidden" id="social" aria-label="Redes sociais e contactos da instituição"></nav>
+      <p class="footer-org" id="footer-org">Associação de Pais do Centro Social da Imaculada Conceição</p>
+      <p>Atualizado às <span id="updated">–</span></p>
+    </footer>
+  </div>
+  <script src="config.js?v=20261127-2"></script>
+  <script src="../assets/demo.js?v=20261127-2"></script>
+  <script src="../assets/api.js?v=20261127-2"></script>
+  <script src="../assets/share.js?v=20261127-2"></script>
+  <script src="../assets/app.js?v=20261127-2"></script>
+</body>
+</html>

@@ -4,10 +4,14 @@
 window.RifaAPI = (() => {
   const cfg = window.RIFA_CONFIG || {};
   const filled = (v) => typeof v === 'string' && v.trim() !== '' && !/^COLE_AQUI/.test(v);
-  const configured = filled(cfg.SUPABASE_URL) && filled(cfg.SUPABASE_ANON_KEY) && /^https?:\/\//.test(cfg.SUPABASE_URL);
+  // Ambiente de testes (/hml/): base de dados simulada no browser, nunca a real
+  const demo = cfg.DEMO === true && !!window.RifaDemo;
+  const configured = demo || (filled(cfg.SUPABASE_URL) && filled(cfg.SUPABASE_ANON_KEY) && /^https?:\/\//.test(cfg.SUPABASE_URL));
 
   let client = null;
-  if (configured && window.supabase && window.supabase.createClient) {
+  if (demo) {
+    client = window.RifaDemo.createClient(cfg);
+  } else if (configured && window.supabase && window.supabase.createClient) {
     client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: 'rifa-natal-auth' },
     });

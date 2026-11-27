@@ -352,13 +352,13 @@
     const left = total - sold;
     if (drawn) {
       $('tree-title').textContent = 'A nossa árvore de Natal 🎄';
-      $('tree-sub').textContent = `Acendemos ${lit} de ${all} luzes com ${sold} rifas vendidas. Obrigado a todos!`;
+      $('tree-sub').textContent = `Com a vossa ajuda vendemos ${sold} das ${total} rifas e enchemos a árvore de luz. Obrigado a todos!`;
     } else if (left <= 0) {
       $('tree-title').textContent = 'A árvore está toda acesa! 🌟';
       $('tree-sub').textContent = 'Todas as rifas foram vendidas. Obrigado a todos!';
     } else {
       $('tree-title').textContent = 'Ajude a acender a nossa árvore! ✨';
-      $('tree-sub').textContent = `Cada rifa vendida acende uma luz — já vão ${lit} de ${all}. Faltam ${left} rifa${left === 1 ? '' : 's'} para a estrela brilhar ⭐`;
+      $('tree-sub').textContent = `Cada rifa vendida acende mais luzes. Já vendemos ${sold} de ${total} — faltam ${left} para a estrela brilhar ⭐`;
     }
   }
 

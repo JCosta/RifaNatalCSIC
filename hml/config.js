@@ -1,4 +1,4 @@
-// GERADO por tools/build_hml.py — ambiente de testes (HML).
+// Ambiente de testes (HML) — gerado por tools/hml.py.
 // DEMO: base de dados simulada neste browser (assets/demo.js). Nada é escrito no Supabase real.
 // LIVE_*: usados apenas para LER a configuração pública atual (prémios, preço, contactos) como ponto de partida.
 window.RIFA_CONFIG = {

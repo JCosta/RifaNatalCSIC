@@ -76,7 +76,10 @@ Para experimentar sem mexer no site real (por exemplo, ver como ficam os número
 - Tudo o que se faz no HML (vendas, sorteio, publicar resultados) fica **só no browser de quem testa** (`localStorage`), através de uma base de dados simulada (`assets/demo.js`). Nunca escreve no Supabase real.
 - Ao abrir pela primeira vez, o HML **lê** (só lê) a configuração pública atual — prémios, preço, contactos — e preenche ~55% dos números com compradores fictícios.
 - Faixa amarela "AMBIENTE DE TESTES" em todas as páginas, título com `[TESTES]`, `noindex` e `robots.txt` para não aparecer em pesquisas. Botão **Repor dados de teste** para recomeçar.
-- As páginas de `hml/` são geradas a partir das reais: depois de alterar `index.html` ou `admin.html`, correr `python3 tools/build_hml.py`.
+- O HML tem a sua **própria cópia** das páginas e dos ficheiros (`hml/assets/`): as alterações fazem-se primeiro aí, revêem-se em `/hml/` e só depois passam para o site real:
+  - `python3 tools/hml.py status` — o que está por promover
+  - `python3 tools/hml.py promote` — HML → LIVE (depois: commit + push)
+  - `python3 tools/hml.py sync` — LIVE → HML (repõe o HML igual ao site real; apaga alterações por promover)
 
 ## Segurança e privacidade
 

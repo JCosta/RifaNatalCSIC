@@ -266,7 +266,10 @@ as $$
     'sold',          coalesce((select jsonb_agg(number order by number) from public.sales), '[]'::jsonb),
     -- resultados do sorteio: só números (nunca nomes) e só depois de publicados
     'results',       case when coalesce((s.data ->> 'results_published')::boolean, false)
-                          then coalesce(s.data -> 'results', '[]'::jsonb) else '[]'::jsonb end
+                          then coalesce(s.data -> 'results', '[]'::jsonb) else '[]'::jsonb end,
+    'thanks',        case when coalesce((s.data ->> 'results_published')::boolean, false)
+                          then nullif(s.data ->> 'thanks_message', '') end,
+    'music',         coalesce((s.data ->> 'music')::boolean, true)
   )
   from public.settings s where s.id = 1;
 $$;
@@ -583,7 +586,10 @@ begin
 end $$;
 
 -- Resultados do sorteio: [{ position, prize, number }] + publicar ou não
-create or replace function public.save_results(p_results jsonb, p_published boolean default false)
+-- (+ mensagem de agradecimento e botão de música, opcionais)
+drop function if exists public.save_results(jsonb, boolean);
+create or replace function public.save_results(p_results jsonb, p_published boolean default false,
+                                               p_thanks text default null, p_music boolean default null)
 returns jsonb
 language plpgsql volatile security definer
 set search_path = public
@@ -629,7 +635,11 @@ begin
   end if;
 
   update public.settings
-     set data = data || jsonb_build_object('results', res, 'results_published', coalesce(p_published, false)),
+     set data = data || jsonb_build_object('results', res, 'results_published', coalesce(p_published, false))
+                     || case when p_thanks is null then '{}'::jsonb
+                             else jsonb_build_object('thanks_message', left(btrim(p_thanks), 1000)) end
+                     || case when p_music is null then '{}'::jsonb
+                             else jsonb_build_object('music', p_music) end,
          updated_at = now()
    where id = 1;
   insert into public.audit_log (actor, action, details)
@@ -653,7 +663,7 @@ grant  execute on function public.delete_sale(int, text) to authenticated;
 grant  execute on function public.get_settings() to authenticated;
 grant  execute on function public.whoami() to authenticated;
 grant  execute on function public.save_settings(jsonb) to authenticated;
-grant  execute on function public.save_results(jsonb, boolean) to authenticated;
+grant  execute on function public.save_results(jsonb, boolean, text, boolean) to authenticated;
 
 -- =============================================================================
 --  ADMINISTRADOR — altere o email abaixo para o email do utilizador que criou

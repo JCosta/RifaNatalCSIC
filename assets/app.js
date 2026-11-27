@@ -366,7 +366,7 @@
   function luckyCheck(n) {
     const msg = $('lucky-msg'), d = lastData;
     msg.className = 'lucky-msg'; msg.replaceChildren();
-    grid.querySelectorAll('.t.pick').forEach(el => el.classList.remove('pick'));
+    grid.querySelectorAll('.t.lucky-hit').forEach(el => el.classList.remove('lucky-hit'));
     if (!d) return;
     if (!Number.isInteger(n) || n < 1 || n > d.total) { msg.textContent = `Os números vão de 1 a ${d.total}.`; return; }
     const sold = new Set(d.sold);
@@ -374,7 +374,7 @@
       msg.classList.add('ok');
       msg.textContent = `🎉 Boa escolha! O n.º ${n} ainda está disponível. Fale com a comissão de pais para o reservar.`;
       const el = grid.children[n - 1];
-      if (el) { el.classList.add('pick'); el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); }
+      if (el) { el.classList.add('lucky-hit'); el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); }
       return;
     }
     // sugestões: o número "ao contrário" e os vizinhos livres mais próximos

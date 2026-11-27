@@ -481,17 +481,18 @@ footer { padding-bottom: 64px; }
 .lucky label .sub { display: block; font-size: .85rem; }
 .lucky-row { display: flex; gap: 8px; }
 .lucky-row input { width: 110px; min-width: 0; flex: 0 1 110px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
-.lucky-row .btn { flex: 1 1 auto; white-space: nowrap; }
+.lucky-row .btn { flex: 0 0 auto; white-space: nowrap; }
 .lucky-msg { margin: 8px 0 0; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lucky-msg:empty { display: none; }
 .lucky-msg.ok { color: var(--free); }
 .lucky-msg.warn { color: var(--sold); }
 .chip { border: 1px solid var(--free); background: var(--free-bg); color: var(--free); border-radius: 999px; padding: 3px 12px; font: inherit; font-weight: 700; cursor: pointer; }
-.t.pick { background: var(--gold) !important; color: #fff !important; border-color: var(--gold) !important; animation: pick-pulse 1s ease-in-out 4; position: relative; z-index: 1; }
-@keyframes pick-pulse { 50% { transform: scale(1.25); box-shadow: 0 0 0 6px rgba(200,150,26,.3); } }
+.t.lucky-hit { background: var(--gold) !important; color: #fff !important; border-color: var(--gold) !important; z-index: 1;
+  box-shadow: 0 0 0 3px rgba(200,150,26,.35); animation: lucky-pulse 1.2s ease-in-out 5; }
+@keyframes lucky-pulse { 50% { box-shadow: 0 0 0 8px rgba(200,150,26,.15); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .results li.pending .r-num, .gift-btn, .tree .light.on, .tree-star.on, .t.pick, .results li.shown { animation: none; }
+  .results li.pending .r-num, .gift-btn, .tree .light.on, .tree-star.on, .t.lucky-hit, .results li.shown { animation: none; }
   .gift-half, .gift-bow { transition: none; }
 }
 @media (max-width: 480px) {

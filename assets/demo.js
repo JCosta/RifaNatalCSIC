@@ -83,10 +83,17 @@ window.RifaDemo = (() => {
     }
   }
 
+  let seeding = null;                          // evita duas sementeiras em paralelo na 1.ª visita
   async function ensureDb(cfg) {
-    let db = load();
+    const db = load();
     if (db) return db;
+    if (!seeding) seeding = seedDb(cfg).finally(() => { seeding = null; });
+    return seeding;
+  }
+  async function seedDb(cfg) {
+    let db;
     const live = await liveSettings(cfg);
+    const again = load(); if (again) return again;
     db = { settings: { ...DEFAULT_SETTINGS, ...(live || {}), logo: '', results: [], results_published: false }, sales: [], audit: [], visits: {}, online: {}, seededFromLive: !!live };
     seedSales(db);
     save(db);
@@ -123,6 +130,8 @@ window.RifaDemo = (() => {
         prizes: s.prizes || [], prize_details: s.prize_details || [], contacts: s.contacts || [], how_to_buy: s.how_to_buy || '',
         social: s.social || {}, has_logo: !!s.logo, total: s.total_tickets, price: s.ticket_price || null, sold: sold(db),
         results: s.results_published ? (s.results || []) : [],
+        thanks: s.results_published ? (s.thanks_message || null) : null,
+        music: s.music !== false,
       };
     },
     public_logo(db) { return db.settings.logo || null; },
@@ -250,6 +259,8 @@ window.RifaDemo = (() => {
       if (new Set(res.map(r => r.number)).size !== res.length) throw err('O mesmo número não pode ganhar dois prémios.');
       if (a.p_published && !res.length) throw err('Indique pelo menos um número sorteado antes de publicar.');
       db.settings.results = res; db.settings.results_published = !!a.p_published;
+      if (a.p_thanks !== undefined && a.p_thanks !== null) db.settings.thanks_message = String(a.p_thanks).trim().slice(0, 1000);
+      if (a.p_music !== undefined && a.p_music !== null) db.settings.music = !!a.p_music;
       audit(db, session, a.p_published ? 'resultados publicados' : 'resultados guardados', null, JSON.stringify(res));
       return { results: res, results_published: !!a.p_published };
     },

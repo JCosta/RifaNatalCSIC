@@ -611,6 +611,8 @@
     const [s] = await Promise.all([api(RifaAPI.getSettings()), load()]);
     renderDrawRows(s.prizes || [], s.results || []);
     $('draw-published').checked = !!s.results_published;
+    $('draw-thanks').value = s.thanks_message || '';
+    $('draw-music').checked = s.music !== false;
   }
   $('draw-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -618,7 +620,8 @@
     const results = [...$('draw-rows').querySelectorAll('input')]
       .map(i => ({ position: +i.dataset.pos, prize: i.dataset.prize, number: i.value.trim() }));
     try {
-      const r = await api(RifaAPI.saveResults(results, $('draw-published').checked));
+      const r = await api(RifaAPI.saveResults(results, $('draw-published').checked,
+        { thanks: $('draw-thanks').value, music: $('draw-music').checked }));
       msg($('draw-msg'), r.results_published
         ? 'Resultados publicados — já aparecem na página pública.'
         : 'Resultados guardados (ainda não visíveis na página pública).', 'ok');

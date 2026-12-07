@@ -631,6 +631,76 @@
     $('dm-next').textContent = inp ? `🎲 Sortear o ${inp.dataset.pos}.º prémio` : dm.drewNow ? '✅ Todos os prémios sorteados' : '✅ Prémios já preenchidos';
   }
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  // ---------- sons da tômbola (Web Audio, sem ficheiros): rufar de tambor, prato e «ta-dá» ----------
+  const dmSound = (() => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx = null, noise = null;
+    function get() {
+      if (!AC || !$('dm-sound').checked) return null;
+      if (!ctx) {
+        ctx = new AC();
+        noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
+        const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function burst(t, dur, vol, type, freq, q) {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noise; f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f).connect(g).connect(ctx.destination);
+      s.start(t, Math.random()); s.stop(t + dur + 0.02);
+    }
+    function tone(freq, t, dur, vol, type = 'sine', endFreq) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    }
+    return {
+      roll(seconds) {                                 // rufar de caixa a crescer
+        if (!get()) return;
+        const t0 = ctx.currentTime + 0.02, step = 0.042;
+        for (let t = 0; t < seconds; t += step) {
+          const v = 0.08 + 0.42 * Math.pow(t / seconds, 1.6);
+          burst(t0 + t, 0.07, v * (0.85 + Math.random() * 0.3), 'bandpass', 1900, 0.8);
+          burst(t0 + t, 0.05, v * 0.35, 'highpass', 6000);
+        }
+      },
+      hit(big) {                                      // prato + bombo + «ta-dá»
+        if (!get()) return;
+        const t = ctx.currentTime + 0.01;
+        burst(t, big ? 2.6 : 1.6, 0.55, 'highpass', 4500);
+        tone(140, t, 0.45, 0.9, 'sine', 50);
+        const chord = big ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+        chord.forEach(f => tone(f, t + 0.12, 0.25, 0.12, 'triangle'));
+        chord.forEach(f => tone(f, t + 0.42, big ? 1.4 : 0.9, 0.16, 'triangle'));
+      },
+    };
+  })();
+  function dmConfetti(big) {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const host = document.fullscreenElement || document.body;   // no ecrã inteiro só se vê o que está lá dentro
+    const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+    const bits = ['⭐', '✨', '🎉', '❄️', '🎄', '🌟', '🎁'];
+    const total = big ? 160 : 80;
+    for (let i = 0; i < total; i++) {
+      const el = document.createElement('span');
+      if (i % 3 === 0) el.textContent = bits[i % bits.length];
+      else { el.className = 'bit'; el.style.background = ['#c8961a', '#a3262a', '#1d5c3a', '#f2c94c', '#ffffff', '#ff8a80'][i % 6]; }
+      el.style.left = Math.random() * 100 + '%';
+      el.style.animationDelay = (Math.random() * (big ? 1.6 : 0.7)) + 's';
+      el.style.animationDuration = (2.4 + Math.random() * 2) + 's';
+      el.style.setProperty('--drift', (Math.random() * 200 - 100) + 'px');
+      if (i % 3 === 0) el.style.fontSize = (18 + Math.random() * 18) + 'px';
+      box.appendChild(el);
+    }
+    host.appendChild(box);
+    setTimeout(() => box.remove(), big ? 7000 : 5200);
+  }
   async function drawNext() {
     const inp = nextEmpty(), pool = drawPool();
     if (!inp || !pool.length || dm.busy) return;
@@ -639,6 +709,8 @@
     label.textContent = prizeLabel(inp); $('dm-congrats').textContent = '';
     ball.classList.remove('done'); ball.classList.add('rolling');
     const winner = pool[secureRandomInt(pool.length)];
+    let rollMs = 0; for (let d = 45; d < 380; d *= 1.09) rollMs += d;
+    dmSound.roll(rollMs / 1000);
     // efeito de tômbola: números a passar cada vez mais devagar
     for (let k = 0, delay = 45; delay < 380; k++, delay *= 1.09) {
       ball.textContent = pool[secureRandomInt(pool.length)];
@@ -648,6 +720,8 @@
     ball.classList.remove('rolling'); ball.classList.add('done');
     $('dm-congrats').textContent = inp.dataset.pos === '1' ? '🥇 Parabéns ao grande vencedor! 🎄' : '🎉 Parabéns!';
     inp.value = winner; inp.dispatchEvent(new Event('input')); dm.drewNow = true;
+    dmSound.hit(inp.dataset.pos === '1');
+    dmConfetti(inp.dataset.pos === '1');
     dm.busy = false; updateMachine();
     label.textContent = prizeLabel(inp);
   }

@@ -68,6 +68,24 @@
       <section class="card">
         <h2>🏆 Números sorteados</h2>
         <p class="sub" style="margin:-4px 0 12px">Escreva o número sorteado para cada prémio. Só a comissão vê a quem foi vendido; a página pública mostra apenas os números, e só depois de publicar.</p>
+        <div class="draw-machine" id="draw-machine">
+          <div class="dm-head">
+            <strong>🎲 Sortear aqui</strong>
+            <label class="check dm-paid"><input type="checkbox" id="dm-only-paid"> Só rifas pagas</label>
+          </div>
+          <p class="sub dm-pool" id="dm-pool"></p>
+          <div class="dm-stage">
+            <p class="dm-label" id="dm-label">Pronto para sortear</p>
+            <div class="dm-ball" id="dm-ball" aria-live="polite">?</div>
+            <p class="dm-congrats" id="dm-congrats"></p>
+          </div>
+          <div class="dm-buttons">
+            <button type="button" class="btn" id="dm-next">🎲 Sortear</button>
+            <button type="button" class="btn secondary" id="dm-reset">Recomeçar</button>
+            <button type="button" class="btn secondary" id="dm-full">⛶ Ecrã inteiro (para a TV)</button>
+          </div>
+          <p class="sub dm-fair">Sorteia só entre números vendidos, com o gerador aleatório seguro do browser e sem repetir números. Começa no último prémio e acaba no 1.º. No fim, reveja e carregue em «Guardar» (com «Publicar» marcado) para aparecer na página pública.</p>
+        </div>
         <form id="draw-form" autocomplete="off">
           <div id="draw-rows"></div>
           <p class="sub hidden" id="draw-noprizes" style="margin:8px 0">Ainda não há prémios configurados. Adicione-os na aba Configuração para aparecerem aqui com o nome.</p>

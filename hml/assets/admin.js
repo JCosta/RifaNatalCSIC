@@ -606,6 +606,70 @@
     });
     $('draw-rows').replaceChildren(frag);
   }
+  // ---------- tômbola: sorteio no próprio backoffice ----------
+  const dm = { busy: false, resetArmed: false };
+  const drawInputs = () => [...$('draw-rows').querySelectorAll('input')];
+  function secureRandomInt(n) {                     // inteiro uniforme em [0, n) sem enviesamento
+    const max = Math.floor(0x100000000 / n) * n, buf = new Uint32Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= max);
+    return buf[0] % n;
+  }
+  function drawPool() {
+    const taken = new Set(drawInputs().map(i => Number(i.value)).filter(Boolean));
+    const onlyPaid = $('dm-only-paid').checked;
+    return [...byNumber.entries()].filter(([n, s]) => (!onlyPaid || s.paid) && !taken.has(n)).map(([n]) => n).sort((a, b) => a - b);
+  }
+  function nextEmpty() { const ins = drawInputs(); for (let i = ins.length - 1; i >= 0; i--) if (!ins[i].value.trim()) return ins[i]; return null; }
+  function prizeLabel(inp) { return `${inp.dataset.pos}.º prémio` + (inp.dataset.prize ? ` · ${inp.dataset.prize}` : ''); }
+  function updateMachine() {
+    const sold = byNumber.size, paid = [...byNumber.values()].filter(s => s.paid).length, pool = drawPool().length;
+    $('dm-pool').textContent = `${sold} rifas vendidas (${paid} pagas) · ${pool} números em jogo`;
+    const inp = nextEmpty();
+    $('dm-next').disabled = dm.busy || !inp || !pool;
+    $('dm-next').textContent = inp ? `🎲 Sortear o ${inp.dataset.pos}.º prémio` : '✅ Todos os prémios sorteados';
+    if (!dm.busy) $('dm-label').textContent = inp ? prizeLabel(inp) : 'Sorteio concluído 🎉';
+  }
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  async function drawNext() {
+    const inp = nextEmpty(), pool = drawPool();
+    if (!inp || !pool.length || dm.busy) return;
+    dm.busy = true; updateMachine(); hideMsg($('draw-msg'));
+    const ball = $('dm-ball'), label = $('dm-label');
+    label.textContent = prizeLabel(inp); $('dm-congrats').textContent = '';
+    ball.classList.remove('done'); ball.classList.add('rolling');
+    const winner = pool[secureRandomInt(pool.length)];
+    // efeito de tômbola: números a passar cada vez mais devagar
+    for (let k = 0, delay = 45; delay < 380; k++, delay *= 1.09) {
+      ball.textContent = pool[secureRandomInt(pool.length)];
+      await sleep(delay);
+    }
+    ball.textContent = winner;
+    ball.classList.remove('rolling'); ball.classList.add('done');
+    $('dm-congrats').textContent = inp.dataset.pos === '1' ? '🥇 Parabéns ao grande vencedor! 🎄' : '🎉 Parabéns!';
+    inp.value = winner; inp.dispatchEvent(new Event('input'));
+    dm.busy = false; updateMachine();
+    label.textContent = prizeLabel(inp);
+  }
+  $('dm-next').addEventListener('click', drawNext);
+  $('dm-only-paid').addEventListener('change', updateMachine);
+  $('draw-rows').addEventListener('input', () => { if (!dm.busy) updateMachine(); });
+  $('dm-reset').addEventListener('click', () => {
+    if (!dm.resetArmed) {
+      dm.resetArmed = true; $('dm-reset').textContent = 'Apagar números? Clique outra vez';
+      setTimeout(() => { dm.resetArmed = false; $('dm-reset').textContent = 'Recomeçar'; }, 4000);
+      return;
+    }
+    dm.resetArmed = false; $('dm-reset').textContent = 'Recomeçar';
+    drawInputs().forEach(i => { i.value = ''; i.dispatchEvent(new Event('input')); });
+    $('dm-ball').textContent = '?'; $('dm-ball').classList.remove('done'); $('dm-congrats').textContent = '';
+    updateMachine();
+  });
+  $('dm-full').addEventListener('click', () => {
+    const el = $('draw-machine');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  });
+
   async function loadDraw() {
     hideMsg($('draw-msg'));
     const [s] = await Promise.all([api(RifaAPI.getSettings()), load()]);
@@ -613,6 +677,7 @@
     $('draw-published').checked = !!s.results_published;
     $('draw-thanks').value = s.thanks_message || '';
     $('draw-music').checked = s.music !== false;
+    updateMachine();
   }
   $('draw-form').addEventListener('submit', async (e) => {
     e.preventDefault();

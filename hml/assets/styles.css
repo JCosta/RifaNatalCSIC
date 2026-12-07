@@ -522,3 +522,29 @@ footer { padding-bottom: 64px; }
   .results li.first .r-num { font-size: 1.3rem; min-width: 56px; }
   .results-note { font-size: .82rem; }
 }
+
+/* ---------- tômbola do backoffice ---------- */
+.draw-machine { border: 1px solid var(--gold); background: linear-gradient(180deg, #fffaf0, #fff); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+.dm-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dm-head strong { font-size: 1.05rem; }
+.dm-paid { margin: 0; }
+.dm-pool { margin: 4px 0 10px; }
+.dm-stage { text-align: center; padding: 6px 0 10px; }
+.dm-label { margin: 0 0 10px; font-weight: 700; color: var(--sold); overflow-wrap: anywhere; }
+.dm-ball { width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+  font-size: 3rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff;
+  background: radial-gradient(circle at 35% 30%, #f1d27a, #c8961a 55%, #8f6810); box-shadow: 0 10px 24px rgba(143,104,16,.35), inset 0 -6px 12px rgba(0,0,0,.15); }
+.dm-ball.rolling { animation: dm-spin .5s linear infinite; }
+.dm-ball.done { animation: dm-pop .5s cubic-bezier(.2,1.6,.4,1); background: radial-gradient(circle at 35% 30%, #ff8a80, #c0392b 55%, #7d1d16); }
+@keyframes dm-spin { 0% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } 100% { transform: rotate(-6deg); } }
+@keyframes dm-pop { from { transform: scale(.6); } to { transform: scale(1); } }
+.dm-congrats { min-height: 1.4em; margin: 10px 0 0; font-weight: 800; color: var(--free); }
+.dm-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.dm-fair { margin: 10px 0 0; font-size: .82rem; }
+.draw-machine:fullscreen { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2vh; background: radial-gradient(circle at 50% 30%, #a3262a, #5c1115); color: #fff; padding: 4vh 4vw; border: 0; border-radius: 0; }
+.draw-machine:fullscreen .dm-head, .draw-machine:fullscreen .dm-pool, .draw-machine:fullscreen .dm-fair, .draw-machine:fullscreen #dm-reset { display: none; }
+.draw-machine:fullscreen .dm-label { color: #ffd54a; font-size: 4vh; }
+.draw-machine:fullscreen .dm-ball { width: 38vh; height: 38vh; font-size: 15vh; }
+.draw-machine:fullscreen .dm-congrats { color: #fff; font-size: 4vh; }
+.draw-machine:fullscreen .btn { font-size: 2.4vh; padding: 1.4vh 2.4vh; }
+@media (prefers-reduced-motion: reduce) { .dm-ball.rolling, .dm-ball.done { animation: none; } }

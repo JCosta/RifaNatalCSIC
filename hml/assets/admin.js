@@ -626,8 +626,9 @@
     $('dm-pool').textContent = `${sold} rifas vendidas (${paid} pagas) · ${pool} números em jogo`;
     const inp = nextEmpty();
     $('dm-next').disabled = dm.busy || !inp || !pool;
-    $('dm-next').textContent = inp ? `🎲 Sortear o ${inp.dataset.pos}.º prémio` : '✅ Todos os prémios sorteados';
-    if (!dm.busy) $('dm-label').textContent = inp ? prizeLabel(inp) : 'Sorteio concluído 🎉';
+    if (!dm.busy) $('dm-label').textContent = inp ? prizeLabel(inp)
+      : dm.drewNow ? 'Sorteio concluído 🎉' : 'Os prémios já têm números guardados. Para sortear de novo, carregue em «Recomeçar».';
+    $('dm-next').textContent = inp ? `🎲 Sortear o ${inp.dataset.pos}.º prémio` : dm.drewNow ? '✅ Todos os prémios sorteados' : '✅ Prémios já preenchidos';
   }
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   async function drawNext() {
@@ -646,7 +647,7 @@
     ball.textContent = winner;
     ball.classList.remove('rolling'); ball.classList.add('done');
     $('dm-congrats').textContent = inp.dataset.pos === '1' ? '🥇 Parabéns ao grande vencedor! 🎄' : '🎉 Parabéns!';
-    inp.value = winner; inp.dispatchEvent(new Event('input'));
+    inp.value = winner; inp.dispatchEvent(new Event('input')); dm.drewNow = true;
     dm.busy = false; updateMachine();
     label.textContent = prizeLabel(inp);
   }

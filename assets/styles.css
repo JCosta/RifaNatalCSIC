@@ -548,3 +548,6 @@ footer { padding-bottom: 64px; }
 .draw-machine:fullscreen .dm-congrats { color: #fff; font-size: 4vh; }
 .draw-machine:fullscreen .btn { font-size: 2.4vh; padding: 1.4vh 2.4vh; }
 @media (prefers-reduced-motion: reduce) { .dm-ball.rolling, .dm-ball.done { animation: none; } }
+
+.draw-machine:fullscreen .confetti { position: fixed; }
+.dm-opts { display: flex; gap: 14px; flex-wrap: wrap; }

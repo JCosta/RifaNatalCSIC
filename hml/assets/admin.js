@@ -705,6 +705,7 @@
     const inp = nextEmpty(), pool = drawPool();
     if (!inp || !pool.length || dm.busy) return;
     dm.busy = true; updateMachine(); hideMsg($('draw-msg'));
+    const saveBtn = $('draw-form').querySelector('button[type=submit]'); if (saveBtn) saveBtn.disabled = true;
     const ball = $('dm-ball'), label = $('dm-label');
     label.textContent = prizeLabel(inp); $('dm-congrats').textContent = '';
     ball.classList.remove('done'); ball.classList.add('rolling');
@@ -722,7 +723,7 @@
     inp.value = winner; inp.dispatchEvent(new Event('input')); dm.drewNow = true;
     dmSound.hit(inp.dataset.pos === '1');
     dmConfetti(inp.dataset.pos === '1');
-    dm.busy = false; updateMachine();
+    dm.busy = false; if (saveBtn) saveBtn.disabled = false; updateMachine();
     label.textContent = prizeLabel(inp);
   }
   $('dm-next').addEventListener('click', drawNext);
@@ -754,9 +755,18 @@
     $('draw-music').checked = s.music !== false;
     updateMachine();
   }
+  let saveArmed = 0;
   $('draw-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     hideMsg($('draw-msg'));
+    if (dm.busy) { msg($('draw-msg'), 'Aguarde: o sorteio ainda está a decorrer.', 'err'); return; }
+    const empty = drawInputs().filter(i => !i.value.trim()).map(i => `${i.dataset.pos}.º`);
+    if (empty.length && $('draw-published').checked && Date.now() - saveArmed > 6000) {
+      saveArmed = Date.now();
+      msg($('draw-msg'), `Atenção: ${empty.join(', ')} prémio ainda sem número. Sorteie primeiro ou, se for mesmo assim, carregue outra vez em Guardar.`, 'err');
+      return;
+    }
+    saveArmed = 0;
     const results = [...$('draw-rows').querySelectorAll('input')]
       .map(i => ({ position: +i.dataset.pos, prize: i.dataset.prize, number: i.value.trim() }));
     try {
